@@ -1,0 +1,3 @@
+{
+  "start": "bun server.ts"
+}

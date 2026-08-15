@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎲 RPG Dice Roller</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --parchment: #f5e9c9;
+      --parchment-dark: #e8d5a3;
+      --ink: #2c1a0e;
+      --ink-light: #5a3820;
+      --crimson: #8b1a1a;
+      --crimson-light: #b22222;
+      --gold: #c8972a;
+      --gold-light: #e8b84b;
+      --shadow: rgba(44, 26, 14, 0.35);
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: #1a0f07;
+      background-image:
+        radial-gradient(ellipse at 20% 50%, #2a1505 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #1f1005 0%, transparent 50%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem 3rem;
+      font-family: 'Crimson Text', Georgia, serif;
+      color: var(--ink);
+    }
+
+    /* Ornamental header */
+    header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .title-ornament {
+      color: var(--gold);
+      font-size: 1.6rem;
+      letter-spacing: 0.4em;
+      opacity: 0.8;
+      display: block;
+      margin-bottom: 0.2rem;
+    }
+
+    h1 {
+      font-family: 'Cinzel', 'Times New Roman', serif;
+      font-weight: 900;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      color: var(--gold-light);
+      text-shadow: 0 0 30px rgba(200, 151, 42, 0.5), 2px 2px 0 #5a3000;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
+    }
+
+    .subtitle {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #c4a882;
+      margin-top: 0.4rem;
+    }
+
+    /* Parchment card */
+    .card {
+      background: var(--parchment);
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      border-radius: 4px;
+      box-shadow:
+        0 0 0 2px var(--gold),
+        0 0 0 5px #6b3a1f,
+        0 10px 40px rgba(0,0,0,0.6),
+        inset 0 0 60px rgba(180, 120, 40, 0.15);
+      width: 100%;
+      max-width: 700px;
+      padding: 2.5rem 2rem;
+      position: relative;
+    }
+
+    /* Corner decoration SVGs */
+    .card::before, .card::after {
+      content: '❧';
+      position: absolute;
+      font-size: 1.8rem;
+      color: var(--gold);
+      opacity: 0.6;
+    }
+    .card::before { top: 0.6rem; left: 0.8rem; }
+    .card::after  { bottom: 0.6rem; right: 0.8rem; transform: scaleX(-1); }
+
+    /* Result display */
+    .result-section {
+      text-align: center;
+      padding: 1.5rem 1rem 1.2rem;
+      margin-bottom: 1.8rem;
+      border: 1px solid var(--parchment-dark);
+      border-radius: 2px;
+      position: relative;
+      background: rgba(255,255,255,0.3);
+    }
+
+    .result-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      margin-bottom: 0.5rem;
+    }
+
+    .result-die-badge {
+      display: inline-block;
+      font-family: 'Cinzel', serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--crimson);
+      background: var(--parchment-dark);
+      border: 1px solid var(--gold);
+      border-radius: 3px;
+      padding: 0.1rem 0.6rem;
+      margin-bottom: 0.6rem;
+      min-width: 3.5rem;
+      transition: all 0.3s ease;
+    }
+
+    .result-number {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: clamp(4rem, 15vw, 7rem);
+      color: var(--crimson);
+      line-height: 1;
+      text-shadow: 3px 3px 0 rgba(139, 26, 26, 0.25), 0 0 40px rgba(178, 34, 34, 0.2);
+      transition: all 0.15s ease;
+      display: block;
+      min-height: 1em;
+    }
+
+    .result-number.rolling {
+      animation: roll-spin 0.4s ease-out;
+      color: var(--gold);
+    }
+
+    @keyframes roll-spin {
+      0%   { transform: scale(1.3) rotate(-5deg); opacity: 0.3; }
+      40%  { transform: scale(0.9) rotate(3deg);  opacity: 0.8; }
+      70%  { transform: scale(1.1) rotate(-1deg); opacity: 1; }
+      100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+    }
+
+    .result-max-badge {
+      font-family: 'Cinzel', serif;
+      font-size: 0.85rem;
+      color: var(--gold);
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      min-height: 1.2em;
+      display: block;
+      margin-top: 0.3rem;
+    }
+
+    /* Divider */
+    .divider {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--gold);
+      opacity: 0.6;
+      margin: 0 0 1.8rem;
+      letter-spacing: 0.5em;
+    }
+
+    /* Dice grid */
+    .dice-section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .dice-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .die-btn {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      border: none;
+      background: none;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.12s ease;
+    }
+
+    .die-btn:hover  { transform: translateY(-3px) scale(1.06); }
+    .die-btn:active { transform: translateY(0) scale(0.96); }
+
+    .die-btn svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(2px 3px 4px var(--shadow));
+      transition: filter 0.15s ease;
+    }
+
+    .die-btn:hover svg {
+      filter: drop-shadow(3px 5px 8px var(--shadow)) brightness(1.08);
+    }
+
+    .die-btn .die-label {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1rem;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+      pointer-events: none;
+      padding-top: 4px; /* optical centering for polygon shapes */
+    }
+
+    .die-btn[data-die="100"] .die-label { font-size: 0.85rem; }
+
+    /* History section */
+    .history-section {
+      border-top: 1px solid var(--parchment-dark);
+      padding-top: 1.5rem;
+    }
+
+    .history-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .history-title {
+      font-family: 'Cinzel', serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--ink-light);
+    }
+
+    .clear-btn {
+      font-family: 'Crimson Text', serif;
+      font-size: 0.85rem;
+      font-style: italic;
+      color: var(--crimson);
+      background: none;
+      border: none;
+      cursor: pointer;
+      padding: 0.1rem 0.4rem;
+      opacity: 0.7;
+      transition: opacity 0.15s;
+    }
+    .clear-btn:hover { opacity: 1; text-decoration: underline; }
+
+    .history-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 0.25rem;
+    }
+
+    .history-list::-webkit-scrollbar { width: 5px; }
+    .history-list::-webkit-scrollbar-track { background: var(--parchment-dark); border-radius: 3px; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.35rem 0.6rem;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.35);
+      font-size: 1rem;
+      animation: slide-in 0.25s ease-out;
+    }
+
+    .history-item.is-new { background: rgba(200, 151, 42, 0.18); }
+
+    @keyframes slide-in {
+      from { opacity: 0; transform: translateX(-10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .history-die {
+      font-family: 'Cinzel', serif;
+      font-weight: 600;
+      font-size: 0.8rem;
+      color: var(--crimson);
+      background: var(--parchment-dark);
+      border: 1px solid rgba(200,151,42,0.4);
+      border-radius: 2px;
+      padding: 0.05rem 0.45rem;
+      min-width: 2.8rem;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .history-result {
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 1.1rem;
+      color: var(--ink);
+      flex: 1;
+    }
+
+    .history-result.is-max { color: var(--crimson); }
+    .history-result.is-min { color: #888; }
+
+    .history-max-tag {
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 0.8rem;
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .history-time {
+      font-size: 0.8rem;
+      color: #a08060;
+      font-style: italic;
+      flex-shrink: 0;
+    }
+
+    .history-empty {
+      text-align: center;
+      font-style: italic;
+      color: #a08060;
+      font-size: 0.95rem;
+      padding: 1rem 0;
+    }
+
+    footer {
+      margin-top: 2rem;
+      font-family: 'Crimson Text', serif;
+      font-style: italic;
+      font-size: 0.9rem;
+      color: #7a5535;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="title-ornament">⚔ ✦ ⚔</span>
+  <h1>RPG Dice Roller</h1>
+  <p class="subtitle">May the dice gods smile upon you</p>
+</header>
+
+<div class="card">
+
+  <!-- Result -->
+  <div class="result-section">
+    <div class="result-label">Current Roll</div>
+    <div class="result-die-badge" id="result-die">—</div>
+    <span class="result-number" id="result-number">—</span>
+    <span class="result-max-badge" id="result-max"></span>
+  </div>
+
+  <div class="divider">✦ ✦ ✦</div>
+
+  <!-- Dice buttons -->
+  <div class="dice-section-label">Choose Your Die</div>
+  <div class="dice-grid" id="dice-grid">
+    <!-- injected by JS -->
+  </div>
+
+  <!-- History -->
+  <div class="history-section">
+    <div class="history-header">
+      <span class="history-title">⟡ Roll History</span>
+      <button class="clear-btn" onclick="clearHistory()">Clear</button>
+    </div>
+    <ul class="history-list" id="history-list">
+      <li class="history-empty" id="history-empty">No rolls yet — the dice await!</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer>Roll with advantage &bull; Session history is cleared on refresh</footer>
+
+<script>
+  const DICE = [4, 6, 8, 10, 12, 20, 100];
+
+  // SVG paths for each die shape (viewBox 0 0 100 100)
+  const dieSVG = {
+    4:   { shape: 'polygon', points: '50,8 92,85 8,85', color: ['#c0392b','#922b21'] },
+    6:   { shape: 'rect',    rx: 12,                   color: ['#2874a6','#1a5276'] },
+    8:   { shape: 'polygon', points: '50,8 92,50 50,92 8,50', color: ['#1e8449','#145a32'] },
+    10:  { shape: 'polygon', points: '50,10 88,38 74,82 26,82 12,38', color: ['#7d3c98','#5b2c6f'] },
+    12:  { shape: 'polygon', points: '50,8 82,22 94,56 72,88 28,88 6,56 18,22', color: ['#d35400','#a04000'] },
+    20:  { shape: 'polygon', points: '50,8 90,32 90,68 50,92 10,68 10,32', color: ['#117a65','#0e6655'] },
+    100: { shape: 'circle',                              color: ['#5d6d7e','#2e4057'] },
+  };
+
+  function makeDieSVG(sides) {
+    const d = dieSVG[sides];
+    const [c1, c2] = d.color;
+    const id = `grad${sides}`;
+    let shapeEl = '';
+    if (d.shape === 'polygon') {
+      shapeEl = `<polygon points="${d.points}" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
+    } else if (d.shape === 'rect') {
+      shapeEl = `<rect x="8" y="8" width="84" height="84" rx="${d.rx}" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
+    } else {
+      shapeEl = `<circle cx="50" cy="50" r="42" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
+    }
+    return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${id}" x1="0" y1="0" x2="0.5" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="100%" stop-color="${c2}"/>
+        </linearGradient>
+      </defs>
+      ${shapeEl}
+    </svg>`;
+  }
+
+  // Build dice buttons
+  const grid = document.getElementById('dice-grid');
+  DICE.forEach(sides => {
+    const btn = document.createElement('button');
+    btn.className = 'die-btn';
+    btn.dataset.die = sides;
+    btn.title = `Roll d${sides}`;
+    btn.innerHTML = `${makeDieSVG(sides)}<span class="die-label">d${sides}</span>`;
+    btn.addEventListener('click', () => rollDie(sides));
+    grid.appendChild(btn);
+  });
+
+  // History (client-side, session only)
+  let history = [];
+
+  function formatTime(date) {
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  async function rollDie(sides) {
+    // Animate result number
+    const numEl = document.getElementById('result-number');
+    const dieEl = document.getElementById('result-die');
+    const maxEl = document.getElementById('result-max');
+
+    numEl.classList.remove('rolling');
+    void numEl.offsetWidth; // reflow
+    numEl.classList.add('rolling');
+    numEl.textContent = '…';
+    dieEl.textContent = `d${sides}`;
+    maxEl.textContent = '';
+
+    try {
+      const res = await fetch(`/roll?die=${sides}`, { method: 'POST' });
+      const data = await res.json();
+      const { result } = data;
+
+      numEl.classList.remove('rolling');
+      void numEl.offsetWidth;
+      numEl.classList.add('rolling');
+      numEl.textContent = result;
+
+      const isMax = result === sides;
+      const isMin = result === 1;
+
+      if (isMax) maxEl.textContent = '✦ Critical! Maximum roll! ✦';
+      else if (isMin) maxEl.textContent = '☠ Minimum roll';
+      else maxEl.textContent = '';
+
+      // Add to history
+      const entry = { sides, result, time: new Date(), isMax, isMin };
+      history.unshift(entry);
+      if (history.length > 50) history.pop();
+      renderHistory();
+
+    } catch (e) {
+      numEl.textContent = '!';
+      maxEl.textContent = 'Error rolling — try again';
+    }
+  }
+
+  function renderHistory() {
+    const list = document.getElementById('history-list');
+    const empty = document.getElementById('history-empty');
+
+    if (history.length === 0) {
+      list.innerHTML = '';
+      list.appendChild(empty);
+      return;
+    }
+
+    list.innerHTML = history.map((h, i) => `
+      <li class="history-item ${i === 0 ? 'is-new' : ''}">
+        <span class="history-die">d${h.sides}</span>
+        <span class="history-result ${h.isMax ? 'is-max' : h.isMin ? 'is-min' : ''}">
+          ${h.result}
+        </span>
+        ${h.isMax ? '<span class="history-max-tag">✦ Crit!</span>' : ''}
+        ${h.isMin ? '<span class="history-max-tag" style="color:#999">Min</span>' : ''}
+        <span class="history-time">${formatTime(h.time)}</span>
+      </li>
+    `).join('');
+  }
+
+  function clearHistory() {
+    history = [];
+    renderHistory();
+  }
+</script>
+
+</body>
+</html>

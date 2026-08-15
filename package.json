@@ -1,0 +1,8 @@
+{
+  "name": "dice-roller",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "bun server.ts"
+  }
+}
