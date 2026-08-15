@@ -3,225 +3,315 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎲 RPG Dice Roller</title>
+  <title>🎲 The Dice Demand It</title>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=MedievalSharp&family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&display=swap');
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
     :root {
-      --parchment: #f5e9c9;
-      --parchment-dark: #e8d5a3;
-      --ink: #2c1a0e;
-      --ink-light: #5a3820;
-      --crimson: #8b1a1a;
-      --crimson-light: #b22222;
-      --gold: #c8972a;
-      --gold-light: #e8b84b;
-      --shadow: rgba(44, 26, 14, 0.35);
+      --void: #08070d;
+      --deep: #0f0d1a;
+      --purple-dark: #1a1030;
+      --purple-mid: #2d1f54;
+      --purple-glow: #6b3fa0;
+      --gold: #d4a843;
+      --gold-bright: #f0c95e;
+      --gold-dim: #7a5f20;
+      --crimson: #c0272d;
+      --crimson-bright: #e8333a;
+      --crimson-glow: rgba(192, 39, 45, 0.4);
+      --text-light: #e8dfc8;
+      --text-dim: #8a7f6a;
     }
 
     body {
       min-height: 100vh;
-      background-color: #1a0f07;
+      background-color: var(--void);
       background-image:
-        radial-gradient(ellipse at 20% 50%, #2a1505 0%, transparent 50%),
-        radial-gradient(ellipse at 80% 20%, #1f1005 0%, transparent 50%),
-        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        radial-gradient(ellipse 80% 50% at 50% -10%, #2d1f5488 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, #1a0a0a66 0%, transparent 50%),
+        radial-gradient(ellipse 40% 60% at 10% 50%, #0d0a2244 0%, transparent 50%);
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 2rem 1rem 3rem;
-      font-family: 'Crimson Text', Georgia, serif;
-      color: var(--ink);
+      padding: 2.5rem 1rem 4rem;
+      font-family: 'IM Fell English', Georgia, serif;
+      color: var(--text-light);
+      overflow-x: hidden;
     }
 
-    /* Ornamental header */
+    /* Ambient shimmer overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(ellipse 100% 60% at 50% 0%, #3d1f6611 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Stars */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 15% 20%, #fff8 0%, transparent 100%),
+        radial-gradient(1px 1px at 35% 8%,  #fff6 0%, transparent 100%),
+        radial-gradient(1px 1px at 55% 15%, #fff5 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 5%,  #fff7 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 22%, #fff4 0%, transparent 100%),
+        radial-gradient(1px 1px at 5%  45%, #fff3 0%, transparent 100%),
+        radial-gradient(1px 1px at 92% 55%, #fff4 0%, transparent 100%),
+        radial-gradient(1px 1px at 25% 75%, #fff3 0%, transparent 100%),
+        radial-gradient(1px 1px at 65% 80%, #fff3 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    * { position: relative; z-index: 1; }
+
+    /* ── HEADER ── */
     header {
       text-align: center;
-      margin-bottom: 2rem;
+      margin-bottom: 2.5rem;
     }
 
-    .title-ornament {
-      color: var(--gold);
-      font-size: 1.6rem;
-      letter-spacing: 0.4em;
-      opacity: 0.8;
+    .eyebrow {
+      font-family: 'Cinzel', serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.5em;
+      text-transform: uppercase;
+      color: var(--purple-glow);
+      margin-bottom: 0.75rem;
       display: block;
-      margin-bottom: 0.2rem;
     }
 
     h1 {
-      font-family: 'Cinzel', 'Times New Roman', serif;
+      font-family: 'Cinzel Decorative', serif;
       font-weight: 900;
-      font-size: clamp(2rem, 5vw, 3.2rem);
-      color: var(--gold-light);
-      text-shadow: 0 0 30px rgba(200, 151, 42, 0.5), 2px 2px 0 #5a3000;
-      letter-spacing: 0.06em;
-      line-height: 1.1;
+      font-size: clamp(1.6rem, 5vw, 2.8rem);
+      line-height: 1.15;
+      color: var(--gold-bright);
+      text-shadow:
+        0 0 20px rgba(212, 168, 67, 0.6),
+        0 0 60px rgba(212, 168, 67, 0.2),
+        0 2px 4px #000;
+      letter-spacing: 0.03em;
     }
 
     .subtitle {
-      font-family: 'Crimson Text', serif;
+      font-family: 'IM Fell English', serif;
       font-style: italic;
-      font-size: 1.1rem;
-      color: #c4a882;
-      margin-top: 0.4rem;
+      font-size: 1.05rem;
+      color: var(--text-dim);
+      margin-top: 0.75rem;
     }
 
-    /* Parchment card */
-    .card {
-      background: var(--parchment);
-      background-image:
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
-      border-radius: 4px;
-      box-shadow:
-        0 0 0 2px var(--gold),
-        0 0 0 5px #6b3a1f,
-        0 10px 40px rgba(0,0,0,0.6),
-        inset 0 0 60px rgba(180, 120, 40, 0.15);
+    /* ── MAIN PANEL ── */
+    .panel {
       width: 100%;
-      max-width: 700px;
-      padding: 2.5rem 2rem;
-      position: relative;
+      max-width: 680px;
+      background: linear-gradient(160deg, #140f26 0%, #0e0b1c 60%, #130810 100%);
+      border: 1px solid var(--gold-dim);
+      border-radius: 3px;
+      box-shadow:
+        0 0 0 1px #0a0812,
+        0 0 40px rgba(107, 63, 160, 0.25),
+        0 0 80px rgba(107, 63, 160, 0.1),
+        0 20px 60px rgba(0,0,0,0.7),
+        inset 0 1px 0 rgba(212,168,67,0.1);
+      overflow: hidden;
     }
 
-    /* Corner decoration SVGs */
-    .card::before, .card::after {
-      content: '❧';
-      position: absolute;
-      font-size: 1.8rem;
-      color: var(--gold);
-      opacity: 0.6;
+    /* top gold accent line */
+    .panel-accent {
+      height: 3px;
+      background: linear-gradient(90deg,
+        transparent 0%,
+        var(--gold-dim) 15%,
+        var(--gold-bright) 50%,
+        var(--gold-dim) 85%,
+        transparent 100%);
     }
-    .card::before { top: 0.6rem; left: 0.8rem; }
-    .card::after  { bottom: 0.6rem; right: 0.8rem; transform: scaleX(-1); }
 
-    /* Result display */
-    .result-section {
+    .panel-inner {
+      padding: 2rem 2rem 2.5rem;
+    }
+
+    /* ── RESULT AREA ── */
+    .result-area {
       text-align: center;
-      padding: 1.5rem 1rem 1.2rem;
-      margin-bottom: 1.8rem;
-      border: 1px solid var(--parchment-dark);
+      padding: 2rem 1rem 1.5rem;
+      margin-bottom: 2rem;
+      border: 1px solid rgba(212, 168, 67, 0.15);
+      background:
+        radial-gradient(ellipse 80% 100% at 50% 100%, rgba(107,63,160,0.1) 0%, transparent 70%),
+        rgba(0,0,0,0.3);
       border-radius: 2px;
       position: relative;
-      background: rgba(255,255,255,0.3);
+      overflow: hidden;
     }
 
-    .result-label {
+    /* glow behind the number */
+    .result-area::before {
+      content: '';
+      position: absolute;
+      left: 50%; top: 50%;
+      transform: translate(-50%, -50%);
+      width: 200px; height: 200px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--crimson-glow) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .result-area.lit::before { opacity: 1; }
+
+    .result-callout {
       font-family: 'Cinzel', serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.25em;
+      font-size: 0.65rem;
+      letter-spacing: 0.4em;
       text-transform: uppercase;
-      color: var(--ink-light);
-      margin-bottom: 0.5rem;
+      color: var(--purple-glow);
+      margin-bottom: 1rem;
     }
 
-    .result-die-badge {
-      display: inline-block;
+    .result-die-label {
+      display: block;
       font-family: 'Cinzel', serif;
-      font-size: 0.9rem;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: var(--crimson);
-      background: var(--parchment-dark);
-      border: 1px solid var(--gold);
-      border-radius: 3px;
-      padding: 0.1rem 0.6rem;
-      margin-bottom: 0.6rem;
-      min-width: 3.5rem;
+      color: var(--gold);
+      letter-spacing: 0.15em;
+      margin-bottom: 0.5rem;
+      min-height: 1.2em;
       transition: all 0.3s ease;
     }
 
     .result-number {
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      font-size: clamp(4rem, 15vw, 7rem);
-      color: var(--crimson);
-      line-height: 1;
-      text-shadow: 3px 3px 0 rgba(139, 26, 26, 0.25), 0 0 40px rgba(178, 34, 34, 0.2);
-      transition: all 0.15s ease;
       display: block;
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 900;
+      font-size: clamp(5rem, 18vw, 8.5rem);
+      line-height: 1;
+      color: #fff;
+      text-shadow:
+        0 0 15px rgba(255,255,255,0.3),
+        0 0 40px var(--crimson-glow),
+        0 4px 8px rgba(0,0,0,0.8);
       min-height: 1em;
+      transition: color 0.2s;
     }
+
+    .result-number.idle { color: #2a243a; text-shadow: none; }
 
     .result-number.rolling {
-      animation: roll-spin 0.4s ease-out;
-      color: var(--gold);
+      animation: fate-strike 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .result-number.critical { color: var(--gold-bright); text-shadow: 0 0 30px rgba(240,201,94,0.8), 0 0 60px rgba(240,201,94,0.4), 0 4px 8px #000; }
+    .result-number.fumble   { color: #5a3a3a; text-shadow: 0 4px 8px rgba(0,0,0,0.8); }
+
+    @keyframes fate-strike {
+      0%   { transform: scale(2.2) translateY(10px); opacity: 0; filter: blur(6px); }
+      50%  { transform: scale(0.92) translateY(-4px); opacity: 1; filter: blur(0); }
+      75%  { transform: scale(1.06) translateY(0); }
+      100% { transform: scale(1) translateY(0); }
     }
 
-    @keyframes roll-spin {
-      0%   { transform: scale(1.3) rotate(-5deg); opacity: 0.3; }
-      40%  { transform: scale(0.9) rotate(3deg);  opacity: 0.8; }
-      70%  { transform: scale(1.1) rotate(-1deg); opacity: 1; }
-      100% { transform: scale(1)   rotate(0deg);  opacity: 1; }
+    /* BLM-style dramatic verdict */
+    .verdict {
+      min-height: 2.8em;
+      padding: 0.5rem 0.5rem 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
     }
 
-    .result-max-badge {
-      font-family: 'Cinzel', serif;
-      font-size: 0.85rem;
-      color: var(--gold);
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      min-height: 1.2em;
-      display: block;
-      margin-top: 0.3rem;
-    }
-
-    /* Divider */
-    .divider {
+    .verdict-line {
+      font-family: 'IM Fell English', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: var(--text-dim);
       text-align: center;
-      font-size: 1.5rem;
-      color: var(--gold);
-      opacity: 0.6;
-      margin: 0 0 1.8rem;
-      letter-spacing: 0.5em;
+      min-height: 1.3em;
+      transition: all 0.3s ease;
     }
 
-    /* Dice grid */
-    .dice-section-label {
+    .verdict-line.critical { color: var(--gold-bright); font-size: 1.15rem; font-weight: bold; }
+    .verdict-line.fumble   { color: #6b4040; }
+
+    /* ── DIVIDER ── */
+    .rune-divider {
+      text-align: center;
+      margin: 0.5rem 0 1.8rem;
+      position: relative;
+    }
+    .rune-divider::before, .rune-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-dim));
+    }
+    .rune-divider::before { left: 0; }
+    .rune-divider::after  { right: 0; transform: scaleX(-1); }
+    .rune-divider span {
       font-family: 'Cinzel', serif;
-      font-size: 0.7rem;
+      font-size: 0.8rem;
+      color: var(--gold-dim);
       letter-spacing: 0.3em;
+      padding: 0 0.75rem;
+    }
+
+    /* ── DICE BUTTONS ── */
+    .dice-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
       text-transform: uppercase;
-      color: var(--ink-light);
+      color: var(--text-dim);
       text-align: center;
-      margin-bottom: 1rem;
+      margin-bottom: 1.1rem;
     }
 
     .dice-grid {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 0.75rem;
-      margin-bottom: 2rem;
+      gap: 0.7rem;
+      margin-bottom: 2.2rem;
     }
 
     .die-btn {
       position: relative;
-      width: 80px;
-      height: 80px;
-      border: none;
+      width: 78px;
+      height: 78px;
       background: none;
+      border: none;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.12s ease;
+      transition: transform 0.12s ease, filter 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .die-btn:hover  { transform: translateY(-3px) scale(1.06); }
-    .die-btn:active { transform: translateY(0) scale(0.96); }
+    .die-btn:hover  { transform: translateY(-4px) scale(1.08); filter: brightness(1.2); }
+    .die-btn:active { transform: translateY(1px) scale(0.94); }
 
     .die-btn svg {
       width: 100%;
       height: 100%;
-      filter: drop-shadow(2px 3px 4px var(--shadow));
-      transition: filter 0.15s ease;
+      filter: drop-shadow(0 4px 8px rgba(0,0,0,0.6));
+      transition: filter 0.2s ease;
     }
-
     .die-btn:hover svg {
-      filter: drop-shadow(3px 5px 8px var(--shadow)) brightness(1.08);
+      filter: drop-shadow(0 0 12px rgba(107,63,160,0.7)) drop-shadow(0 4px 8px rgba(0,0,0,0.5));
     }
 
-    .die-btn .die-label {
+    .die-btn .die-face-label {
       position: absolute;
       inset: 0;
       display: flex;
@@ -229,18 +319,17 @@
       justify-content: center;
       font-family: 'Cinzel', serif;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 0.95rem;
       color: #fff;
-      text-shadow: 0 1px 3px rgba(0,0,0,0.7);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 8px rgba(0,0,0,0.5);
       pointer-events: none;
-      padding-top: 4px; /* optical centering for polygon shapes */
+      padding-top: 2px;
     }
+    .die-btn[data-die="100"] .die-face-label { font-size: 0.78rem; }
 
-    .die-btn[data-die="100"] .die-label { font-size: 0.85rem; }
-
-    /* History section */
+    /* ── HISTORY ── */
     .history-section {
-      border-top: 1px solid var(--parchment-dark);
+      border-top: 1px solid rgba(212,168,67,0.12);
       padding-top: 1.5rem;
     }
 
@@ -253,276 +342,362 @@
 
     .history-title {
       font-family: 'Cinzel', serif;
-      font-size: 0.75rem;
-      letter-spacing: 0.25em;
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
       text-transform: uppercase;
-      color: var(--ink-light);
+      color: var(--text-dim);
     }
 
     .clear-btn {
-      font-family: 'Crimson Text', serif;
-      font-size: 0.85rem;
+      font-family: 'IM Fell English', serif;
       font-style: italic;
+      font-size: 0.85rem;
       color: var(--crimson);
       background: none;
       border: none;
       cursor: pointer;
-      padding: 0.1rem 0.4rem;
-      opacity: 0.7;
+      opacity: 0.6;
       transition: opacity 0.15s;
+      padding: 0.1rem 0.3rem;
     }
-    .clear-btn:hover { opacity: 1; text-decoration: underline; }
+    .clear-btn:hover { opacity: 1; }
 
     .history-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 0.4rem;
-      max-height: 280px;
+      gap: 0.3rem;
+      max-height: 260px;
       overflow-y: auto;
-      padding-right: 0.25rem;
+      padding-right: 0.2rem;
     }
 
-    .history-list::-webkit-scrollbar { width: 5px; }
-    .history-list::-webkit-scrollbar-track { background: var(--parchment-dark); border-radius: 3px; }
-    .history-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 3px; }
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-track { background: transparent; }
+    .history-list::-webkit-scrollbar-thumb { background: var(--gold-dim); border-radius: 2px; }
 
     .history-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: 2.6rem 2.4rem 1fr auto;
       align-items: center;
-      gap: 0.75rem;
-      padding: 0.35rem 0.6rem;
+      gap: 0.6rem;
+      padding: 0.38rem 0.65rem;
       border-radius: 2px;
-      background: rgba(255,255,255,0.35);
-      font-size: 1rem;
-      animation: slide-in 0.25s ease-out;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      animation: row-in 0.2s ease-out;
     }
 
-    .history-item.is-new { background: rgba(200, 151, 42, 0.18); }
+    .history-item.is-new {
+      background: rgba(107,63,160,0.12);
+      border-color: rgba(107,63,160,0.25);
+    }
+    .history-item.is-crit {
+      background: rgba(212,168,67,0.07);
+      border-color: rgba(212,168,67,0.2);
+    }
+    .history-item.is-fumble {
+      background: rgba(90,30,30,0.15);
+      border-color: rgba(192,39,45,0.15);
+    }
 
-    @keyframes slide-in {
-      from { opacity: 0; transform: translateX(-10px); }
+    @keyframes row-in {
+      from { opacity: 0; transform: translateX(-8px); }
       to   { opacity: 1; transform: translateX(0); }
     }
 
-    .history-die {
+    .h-die {
       font-family: 'Cinzel', serif;
       font-weight: 600;
-      font-size: 0.8rem;
-      color: var(--crimson);
-      background: var(--parchment-dark);
-      border: 1px solid rgba(200,151,42,0.4);
-      border-radius: 2px;
-      padding: 0.05rem 0.45rem;
-      min-width: 2.8rem;
+      font-size: 0.72rem;
+      color: var(--purple-glow);
       text-align: center;
-      flex-shrink: 0;
+      letter-spacing: 0.05em;
     }
 
-    .history-result {
-      font-family: 'Cinzel', serif;
-      font-weight: 900;
-      font-size: 1.1rem;
-      color: var(--ink);
-      flex: 1;
+    .h-result {
+      font-family: 'Cinzel Decorative', serif;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--text-light);
+      text-align: right;
     }
+    .h-result.is-crit   { color: var(--gold-bright); }
+    .h-result.is-fumble { color: #5a3838; }
 
-    .history-result.is-max { color: var(--crimson); }
-    .history-result.is-min { color: #888; }
-
-    .history-max-tag {
-      font-family: 'Crimson Text', serif;
+    .h-flavor {
+      font-family: 'IM Fell English', serif;
       font-style: italic;
       font-size: 0.8rem;
-      color: var(--gold);
-      font-weight: 600;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
+    .h-flavor.is-crit   { color: var(--gold); }
+    .h-flavor.is-fumble { color: #6b3030; }
 
-    .history-time {
-      font-size: 0.8rem;
-      color: #a08060;
+    .h-time {
+      font-size: 0.72rem;
+      color: #3a3450;
       font-style: italic;
-      flex-shrink: 0;
+      text-align: right;
     }
 
     .history-empty {
-      text-align: center;
+      font-family: 'IM Fell English', serif;
       font-style: italic;
-      color: #a08060;
+      color: #3a3060;
       font-size: 0.95rem;
-      padding: 1rem 0;
+      text-align: center;
+      padding: 1.2rem 0;
     }
 
+    /* ── FOOTER ── */
     footer {
-      margin-top: 2rem;
-      font-family: 'Crimson Text', serif;
+      margin-top: 2.5rem;
+      font-family: 'IM Fell English', serif;
       font-style: italic;
       font-size: 0.9rem;
-      color: #7a5535;
+      color: #2a2440;
       text-align: center;
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
 
 <header>
-  <span class="title-ornament">⚔ ✦ ⚔</span>
-  <h1>RPG Dice Roller</h1>
-  <p class="subtitle">May the dice gods smile upon you</p>
+  <span class="eyebrow">Dimension ∞ · The Fate Engine</span>
+  <h1>The Dice<br>Demand It</h1>
+  <p class="subtitle">What do you do?</p>
 </header>
 
-<div class="card">
+<div class="panel">
+  <div class="panel-accent"></div>
+  <div class="panel-inner">
 
-  <!-- Result -->
-  <div class="result-section">
-    <div class="result-label">Current Roll</div>
-    <div class="result-die-badge" id="result-die">—</div>
-    <span class="result-number" id="result-number">—</span>
-    <span class="result-max-badge" id="result-max"></span>
-  </div>
-
-  <div class="divider">✦ ✦ ✦</div>
-
-  <!-- Dice buttons -->
-  <div class="dice-section-label">Choose Your Die</div>
-  <div class="dice-grid" id="dice-grid">
-    <!-- injected by JS -->
-  </div>
-
-  <!-- History -->
-  <div class="history-section">
-    <div class="history-header">
-      <span class="history-title">⟡ Roll History</span>
-      <button class="clear-btn" onclick="clearHistory()">Clear</button>
+    <!-- RESULT -->
+    <div class="result-area" id="result-area">
+      <div class="result-callout">The fates have spoken</div>
+      <span class="result-die-label" id="result-die">awaiting your choice</span>
+      <span class="result-number idle" id="result-number">—</span>
+      <div class="verdict">
+        <span class="verdict-line" id="verdict-line">The dice are watching.</span>
+      </div>
     </div>
-    <ul class="history-list" id="history-list">
-      <li class="history-empty" id="history-empty">No rolls yet — the dice await!</li>
-    </ul>
-  </div>
 
+    <div class="rune-divider"><span>✦ ✦ ✦</span></div>
+
+    <div class="dice-label">Name your die</div>
+    <div class="dice-grid" id="dice-grid"></div>
+
+    <!-- HISTORY -->
+    <div class="history-section">
+      <div class="history-header">
+        <span class="history-title">Chronicle of Fates</span>
+        <button class="clear-btn" onclick="clearHistory()">Erase the past</button>
+      </div>
+      <ul class="history-list" id="history-list">
+        <li class="history-empty" id="history-empty">The chronicle is empty. Roll, and let history be written.</li>
+      </ul>
+    </div>
+
+  </div>
 </div>
 
-<footer>Roll with advantage &bull; Session history is cleared on refresh</footer>
+<footer>
+  "The dice don't care about your feelings, baby."<br>— somewhere in the multiverse
+</footer>
 
 <script>
   const DICE = [4, 6, 8, 10, 12, 20, 100];
 
-  // SVG paths for each die shape (viewBox 0 0 100 100)
-  const dieSVG = {
-    4:   { shape: 'polygon', points: '50,8 92,85 8,85', color: ['#c0392b','#922b21'] },
-    6:   { shape: 'rect',    rx: 12,                   color: ['#2874a6','#1a5276'] },
-    8:   { shape: 'polygon', points: '50,8 92,50 50,92 8,50', color: ['#1e8449','#145a32'] },
-    10:  { shape: 'polygon', points: '50,10 88,38 74,82 26,82 12,38', color: ['#7d3c98','#5b2c6f'] },
-    12:  { shape: 'polygon', points: '50,8 82,22 94,56 72,88 28,88 6,56 18,22', color: ['#d35400','#a04000'] },
-    20:  { shape: 'polygon', points: '50,8 90,32 90,68 50,92 10,68 10,32', color: ['#117a65','#0e6655'] },
-    100: { shape: 'circle',                              color: ['#5d6d7e','#2e4057'] },
+  // Die shape configs
+  const SHAPES = {
+    4:   { path: 'polygon', pts: '50,10 92,82 8,82', stops: ['#a0254a','#6b1230'] },
+    6:   { path: 'roundrect', stops: ['#1f3d8a','#112060'] },
+    8:   { path: 'polygon', pts: '50,8 92,50 50,92 8,50', stops: ['#1b6e3b','#0e4023'] },
+    10:  { path: 'polygon', pts: '50,10 86,38 72,82 28,82 14,38', stops: ['#5e2a8a','#3a1060'] },
+    12:  { path: 'polygon', pts: '50,10 80,24 92,56 72,86 28,86 8,56 20,24', stops: ['#a04010','#6a2800'] },
+    20:  { path: 'polygon', pts: '50,8 88,32 88,68 50,92 12,68 12,32', stops: ['#0f6e6e','#084040'] },
+    100: { path: 'circle',  stops: ['#4a4070','#20183a'] },
   };
 
-  function makeDieSVG(sides) {
-    const d = dieSVG[sides];
-    const [c1, c2] = d.color;
-    const id = `grad${sides}`;
-    let shapeEl = '';
-    if (d.shape === 'polygon') {
-      shapeEl = `<polygon points="${d.points}" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
-    } else if (d.shape === 'rect') {
-      shapeEl = `<rect x="8" y="8" width="84" height="84" rx="${d.rx}" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
+  function buildSVG(sides) {
+    const s = SHAPES[sides];
+    const id = `g${sides}`;
+    let shape = '';
+    if (s.path === 'polygon') {
+      shape = `<polygon points="${s.pts}" fill="url(#${id})" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"/>`;
+    } else if (s.path === 'roundrect') {
+      shape = `<rect x="9" y="9" width="82" height="82" rx="13" fill="url(#${id})" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>`;
     } else {
-      shapeEl = `<circle cx="50" cy="50" r="42" fill="url(#${id})" stroke="rgba(255,255,255,0.25)" stroke-width="1.5"/>`;
+      shape = `<circle cx="50" cy="50" r="41" fill="url(#${id})" stroke="rgba(255,255,255,0.12)" stroke-width="1.5"/>`;
     }
     return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
       <defs>
-        <linearGradient id="${id}" x1="0" y1="0" x2="0.5" y2="1">
-          <stop offset="0%" stop-color="${c1}"/>
-          <stop offset="100%" stop-color="${c2}"/>
+        <linearGradient id="${id}" x1="0.2" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stop-color="${s.stops[0]}"/>
+          <stop offset="100%" stop-color="${s.stops[1]}"/>
         </linearGradient>
       </defs>
-      ${shapeEl}
+      ${shape}
     </svg>`;
   }
 
-  // Build dice buttons
+  // Dramatic BLM-style verdicts
+  const VERDICTS = {
+    critical: [
+      "BABY! THE DICE GODS WEEP WITH JOY!",
+      "MAXIMUM RESULT! The multiverse screams!",
+      "BY THE ANCIENT ONES — CRITICAL!",
+      "THE DICE HAVE CHOSEN YOU. THEY LOVE YOU!",
+      "OH, YOU ARE BUILT DIFFERENT, BABY.",
+      "NATURAL MAX! History will remember this moment.",
+    ],
+    fumble: [
+      "Oh no. Oh no no no.",
+      "The dice have... a sense of humor.",
+      "Even the dice need a moment. ...That was rough.",
+      "Ah. The minimum. How beautifully humbling.",
+      "Everyone at the table goes very quiet.",
+    ],
+    high: [
+      "That's a strong roll. The fates smile upon you.",
+      "The numbers favor you today.",
+      "Not bad. Not bad at all, adventurer.",
+      "You feel the tide turning in your favor.",
+      "Confidence, earned.",
+    ],
+    mid: [
+      "A middling result. The story continues.",
+      "The dice shrug. Life goes on.",
+      "Somewhere between glory and disaster.",
+      "It's fine. Everything is fine.",
+      "The multiverse remains... neutral.",
+    ],
+    low: [
+      "Ooh. That's gonna be a tough description.",
+      "Well. That happened.",
+      "The dice are not your friends today.",
+      "This is a story you'll tell later. Much later.",
+      "It builds character. Allegedly.",
+    ],
+  };
+
+  function getVerdict(sides, result) {
+    if (result === sides)   return pick(VERDICTS.critical);
+    if (result === 1)       return pick(VERDICTS.fumble);
+    const pct = result / sides;
+    if (pct >= 0.8)         return pick(VERDICTS.high);
+    if (pct >= 0.45)        return pick(VERDICTS.mid);
+    return pick(VERDICTS.low);
+  }
+
+  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+  // Build dice
   const grid = document.getElementById('dice-grid');
   DICE.forEach(sides => {
     const btn = document.createElement('button');
     btn.className = 'die-btn';
     btn.dataset.die = sides;
     btn.title = `Roll d${sides}`;
-    btn.innerHTML = `${makeDieSVG(sides)}<span class="die-label">d${sides}</span>`;
+    btn.innerHTML = `${buildSVG(sides)}<span class="die-face-label">d${sides}</span>`;
     btn.addEventListener('click', () => rollDie(sides));
     grid.appendChild(btn);
   });
 
-  // History (client-side, session only)
   let history = [];
 
-  function formatTime(date) {
-    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  function fmt(d) {
+    return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
   }
 
   async function rollDie(sides) {
-    // Animate result number
-    const numEl = document.getElementById('result-number');
-    const dieEl = document.getElementById('result-die');
-    const maxEl = document.getElementById('result-max');
+    const numEl     = document.getElementById('result-number');
+    const dieEl     = document.getElementById('result-die');
+    const verdictEl = document.getElementById('verdict-line');
+    const areaEl    = document.getElementById('result-area');
 
-    numEl.classList.remove('rolling');
-    void numEl.offsetWidth; // reflow
-    numEl.classList.add('rolling');
-    numEl.textContent = '…';
+    // Pre-roll state
+    numEl.className = 'result-number';
     dieEl.textContent = `d${sides}`;
-    maxEl.textContent = '';
+    verdictEl.className = 'verdict-line';
+    verdictEl.textContent = '…';
+    areaEl.classList.remove('lit');
+
+    // Spin-up flicker
+    let flicker = 0;
+    const flickerTimer = setInterval(() => {
+      numEl.textContent = Math.floor(Math.random() * sides) + 1;
+      flicker++;
+      if (flicker > 5) clearInterval(flickerTimer);
+    }, 60);
 
     try {
       const res = await fetch(`/roll?die=${sides}`, { method: 'POST' });
-      const data = await res.json();
-      const { result } = data;
+      const { result } = await res.json();
 
+      clearInterval(flickerTimer);
+
+      const isCrit   = result === sides;
+      const isFumble = result === 1;
+      const verdict  = getVerdict(sides, result);
+
+      // Apply result
       numEl.classList.remove('rolling');
       void numEl.offsetWidth;
-      numEl.classList.add('rolling');
       numEl.textContent = result;
+      numEl.classList.add('rolling');
 
-      const isMax = result === sides;
-      const isMin = result === 1;
+      if (isCrit)        { numEl.classList.add('critical'); areaEl.classList.add('lit'); }
+      else if (isFumble) { numEl.classList.add('fumble'); }
 
-      if (isMax) maxEl.textContent = '✦ Critical! Maximum roll! ✦';
-      else if (isMin) maxEl.textContent = '☠ Minimum roll';
-      else maxEl.textContent = '';
+      verdictEl.textContent = verdict;
+      if (isCrit)        verdictEl.classList.add('critical');
+      else if (isFumble) verdictEl.classList.add('fumble');
 
-      // Add to history
-      const entry = { sides, result, time: new Date(), isMax, isMin };
-      history.unshift(entry);
-      if (history.length > 50) history.pop();
+      // History
+      history.unshift({ sides, result, verdict, isCrit, isFumble, time: new Date() });
+      if (history.length > 60) history.pop();
       renderHistory();
 
     } catch (e) {
-      numEl.textContent = '!';
-      maxEl.textContent = 'Error rolling — try again';
+      clearInterval(flickerTimer);
+      numEl.textContent = '?';
+      verdictEl.textContent = 'The connection to the dice gods was severed.';
     }
+  }
+
+  function historyFlavor(h) {
+    if (h.isCrit)   return '✦ Critical';
+    if (h.isFumble) return '☠ Fumble';
+    const pct = h.result / h.sides;
+    if (pct >= 0.8) return 'Strong';
+    if (pct >= 0.45) return '—';
+    return 'Rough';
   }
 
   function renderHistory() {
     const list = document.getElementById('history-list');
-    const empty = document.getElementById('history-empty');
-
     if (history.length === 0) {
-      list.innerHTML = '';
-      list.appendChild(empty);
+      list.innerHTML = '<li class="history-empty">The chronicle is empty. Roll, and let history be written.</li>';
       return;
     }
-
-    list.innerHTML = history.map((h, i) => `
-      <li class="history-item ${i === 0 ? 'is-new' : ''}">
-        <span class="history-die">d${h.sides}</span>
-        <span class="history-result ${h.isMax ? 'is-max' : h.isMin ? 'is-min' : ''}">
-          ${h.result}
-        </span>
-        ${h.isMax ? '<span class="history-max-tag">✦ Crit!</span>' : ''}
-        ${h.isMin ? '<span class="history-max-tag" style="color:#999">Min</span>' : ''}
-        <span class="history-time">${formatTime(h.time)}</span>
-      </li>
-    `).join('');
+    list.innerHTML = history.map((h, i) => {
+      const cls = h.isCrit ? 'is-crit' : h.isFumble ? 'is-fumble' : '';
+      const rCls = h.isCrit ? 'is-crit' : h.isFumble ? 'is-fumble' : '';
+      const fCls = h.isCrit ? 'is-crit' : h.isFumble ? 'is-fumble' : '';
+      return `<li class="history-item ${i === 0 ? 'is-new' : ''} ${cls}">
+        <span class="h-die">d${h.sides}</span>
+        <span class="h-result ${rCls}">${h.result}</span>
+        <span class="h-flavor ${fCls}">${historyFlavor(h)}</span>
+        <span class="h-time">${fmt(h.time)}</span>
+      </li>`;
+    }).join('');
   }
 
   function clearHistory() {

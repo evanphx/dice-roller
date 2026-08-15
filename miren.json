@@ -1,3 +1,4 @@
 {
-  "start": "bun server.ts"
+  "start": "bun server.ts",
+  "cluster": "disttest4"
 }

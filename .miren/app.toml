@@ -1,0 +1,5 @@
+name = 'dice-roller'
+
+[[env]]
+key = 'NODE_ENV'
+value = 'production'
